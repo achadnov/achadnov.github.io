@@ -1,0 +1,25 @@
+---
+const siteTitle = 'Заметки';
+const subtitle = 'Экономика · Политическая экономия · История идей';
+const navLinks = [
+  { href: '/#publications', label: 'Публикации' },
+  { href: '/rubriki/', label: 'Рубрики' },
+  { href: '/o-sajte/', label: 'О сайте' },
+];
+---
+
+<header class="site-header">
+  <div class="site-container">
+    <div class="site-branding">
+      <a href="/" class="site-title">{siteTitle}</a>
+      <p class="site-subtitle">{subtitle}</p>
+    </div>
+    <nav class="primary-nav" aria-label="Основная навигация">
+      <ul>
+        {navLinks.map(link => (
+          <li><a href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const allArticles = await getCollection('articles');
+const articles = allArticles.filter(a => !a.data.draft);
+articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Group by year
+type ArticleType = typeof articles[0];
+const grouped: Record<string, ArticleType[]> = {};
+for (const article of articles) {
+  const year = String(article.data.date.getFullYear());
+  if (!grouped[year]) grouped[year] = [];
+  grouped[year].push(article);
+}
+
+const years = Object.keys(grouped).sort((a, b) => parseInt(b) - parseInt(a));
+---
+
+<Layout title="Архив — Заметки">
+  <h1>Архив публикаций</h1>
+  {years.map(year => (
+    <section class="archive-year">
+      <h2 class="archive-year-heading">{year}</h2>
+      {grouped[year].map(article => (
+        <div class="archive-item">
+          <span class="archive-item-date">
+            {article.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
+          </span>
+          <span class="archive-item-title">
+            <a href={`/zametki/${article.slug}/`}>{article.data.title}</a>
+          </span>
+        </div>
+      ))}
+    </section>
+  ))}
+</Layout>

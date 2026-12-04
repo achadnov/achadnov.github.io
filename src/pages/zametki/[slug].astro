@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allArticles = await getCollection('articles');
+  const articles = allArticles.filter((a) => !a.data.draft);
+  articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  return Promise.all(articles.map(async (article) => {
+    const rendered = await article.render();
+    return {
+      params: { slug: article.slug },
+      props: { article, html: rendered.content, allArticles: articles } as any,
+    };
+  }));
+}
+
+const { article, html, allArticles } = Astro.props as any;
+const currentIndex = allArticles.findIndex((a: any) => a.slug === article.slug);
+const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
+const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
+---
+
+<Layout title={`${article.data.title} — Заметки`} description={article.data.description}>
+  <article class="article-full">
+    <header class="article-full-header">
+      <span class="article-full-header-category">{article.data.category}</span>
+      <h1>{article.data.title}</h1>
+      <div class="article-full-header-meta">
+        <span>{article.data.date.toLocaleDateString?.('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) ?? String(article.data.date)}</span>
+        {article.data.readTime && <span>⏱ {article.data.readTime}</span>}
+      </div>
+    </header>
+
+    <div class="article-body" innerHTML={html} />
+
+    <nav class="article-nav">
+      {prevArticle && (
+        <a href={`/zametki/${prevArticle.slug}/`} class="article-nav-link article-nav-prev">
+          <span class="article-nav-label">← Предыдущая</span>
+          <span class="article-nav-link-title">{prevArticle.data.title}</span>
+        </a>
+      )}
+      {nextArticle && (
+        <a href={`/zametki/${nextArticle.slug}/`} class="article-nav-link article-nav-next">
+          <span class="article-nav-label">Следующая →</span>
+          <span class="article-nav-link-title">{nextArticle.data.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</Layout>
+
+<style is:global>
+  .heading-anchor::after { content: '#'; color: #8b2e2e; margin-left: 0.25rem; opacity: 0; transition: opacity 0.2s; }
+  .heading-anchor:hover::after { opacity: 1; }
+</style>

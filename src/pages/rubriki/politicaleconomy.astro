@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const cat = { name: 'Политическая экономия', description: 'Исследования в области классической и современной политической экономии, теории стоимости, трудовых отношений и распределения ресурсов.' };
+---
+
+<Layout title={`Рубрика: ${cat.name} — Заметки`} description={cat.description}>
+  <div class="category-header">
+    <h1 class="category-title">{cat.name}</h1>
+    <p class="category-description">{cat.description}</p>
+    <p>В этой рубрике скоро появятся публикации.</p>
+  </div>
+</Layout>

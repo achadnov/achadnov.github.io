@@ -1,0 +1,43 @@
+---
+interface Props {
+  recentArticles?: Array<{ title: string; href: string }>;
+  categoryCounts?: Record<string, number>;
+}
+
+const { recentArticles = [], categoryCounts = {} } = Astro.props;
+
+const categories = [
+  { name: 'Политическая экономия', slug: 'politicaleconomy' },
+  { name: 'Философия', slug: 'philosophy' },
+  { name: 'История', slug: 'history' },
+  { name: 'Методология', slug: 'methodology' },
+];
+---
+
+<aside class="sidebar">
+  <section>
+    <h2 class="sidebar-section-title">Рубрики</h2>
+    <ul>
+      {categories.map(cat => {
+        const count = categoryCounts[cat.name] ?? 0;
+        return (
+          <li>
+            <a href={`/rubriki/${cat.slug}/`}>{cat.name}</a>
+            {count > 0 && <span class="count">{count}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  {recentArticles.length > 0 && (
+    <section>
+      <h2 class="sidebar-section-title">Последние заметки</h2>
+      <ul>
+        {recentArticles.slice(0, 5).map(article => (
+          <li><a href={article.href}>{article.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</aside>

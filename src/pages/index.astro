@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { getCollection } from 'astro:content';
+
+const allArticles = await getCollection('articles');
+const articles = allArticles.filter(a => !a.data.draft);
+articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Build category counts
+const categoryCounts: Record<string, number> = {};
+for (const article of articles) {
+  const cat = article.data.category;
+  categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
+}
+
+// Recent articles for sidebar
+const recentArticles = articles.slice(0, 5).map(article => ({
+  title: article.data.title,
+  href: `/zametki/${article.slug}/`,
+}));
+---
+
+<Layout title="Заметки — Главная">
+  <div class="content-with-sidebar">
+    <div class="main-content">
+      <section id="publications">
+        <h2 class="page-heading">Последние публикации</h2>
+        <div class="article-list">
+          {articles.map(article => (
+            <article class="article-card">
+              <span class="article-card-category">{article.data.category}</span>
+              <h3 class="article-card-title">
+                <a href={`/zametki/${article.slug}/`}>{article.data.title}</a>
+              </h3>
+              <p class="article-card-meta">
+                {article.data.date.toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' })}
+                {article.data.readTime ? ` · ⏱ ${article.data.readTime}` : ''}
+              </p>
+              {article.data.description && (
+                <p class="article-card-excerpt">{article.data.description}</p>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <Sidebar recentArticles={recentArticles} categoryCounts={categoryCounts} />
+  </div>
+</Layout>
+
+<style is:global>
+  .page-heading {
+    font-size: 1.6rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #ddd6c8;
+  }
+</style>

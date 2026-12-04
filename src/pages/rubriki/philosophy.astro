@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const cat = { name: 'Философия', description: 'Философские эссе, комментарии к классикам, размышления о методах познания и основаниях гуманитарных наук.' };
+---
+
+<Layout title={`Рубрика: ${cat.name} — Заметки`} description={cat.description}>
+  <div class="category-header">
+    <h1 class="category-title">{cat.name}</h1>
+    <p class="category-description">{cat.description}</p>
+    <p>В этой рубрике скоро появятся публикации.</p>
+  </div>
+</Layout>
