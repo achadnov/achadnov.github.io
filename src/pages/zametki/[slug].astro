@@ -8,15 +8,15 @@ export async function getStaticPaths() {
   articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
   return Promise.all(articles.map(async (article) => {
-    const rendered = await article.render();
+    const { Content } = await article.render();
     return {
       params: { slug: article.slug },
-      props: { article, html: rendered.content, allArticles: articles } as any,
+      props: { article, Content, allArticles: articles } as any,
     };
   }));
 }
 
-const { article, html, allArticles } = Astro.props as any;
+const { article, Content, allArticles } = Astro.props as any;
 const currentIndex = allArticles.findIndex((a: any) => a.slug === article.slug);
 const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
 const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
@@ -33,7 +33,9 @@ const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentI
       </div>
     </header>
 
-    <div class="article-body" innerHTML={html} />
+    <div class="article-body">
+      <Content />
+    </div>
 
     <nav class="article-nav">
       {prevArticle && (
