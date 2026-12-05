@@ -26,7 +26,7 @@ function rehypeImageLinks() {
 }
 
 export default defineConfig({
-  site: 'http://northwestmarxists.ru'
+  site: 'http://northwestmarxists.ru',
   base: '/',
   build: {
     format: 'directory',
