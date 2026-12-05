@@ -39,3 +39,7 @@ export default defineConfig({
     remarkPlugins: [remarkMath, remarkGfm],
   },
 });
+
+export default defineConfig({
+  site: 'https://northwestmarxists.ru',
+});
