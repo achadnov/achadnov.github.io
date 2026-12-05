@@ -55,4 +55,12 @@ const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentI
 </Layout>
 
 <style is:global>
+  /* Центрируем всю колонку статьи относительно страницы */
+  .article-full {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 </style>
