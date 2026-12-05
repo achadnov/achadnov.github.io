@@ -473,6 +473,19 @@ body {
 .article-body {
   font-size: 1.1rem;
   line-height: 1.7;
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Выравнивание текста по ширине */
+.article-body p,
+.article-body li {
+  text-align: justify;
+  text-align-last: left;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 
 /* Изображения: по центру колонки, пропорции сохраняются */
