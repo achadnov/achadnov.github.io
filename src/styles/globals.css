@@ -440,9 +440,12 @@ nav.primary-nav a[aria-current="page"] {
   font-style: italic;
 }
 
-/* Tables */
+/* Tables — широкая таблица прокручивается внутри себя, а не всю страницу */
 .article-body table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   margin: 1.5rem 0;
   border-collapse: collapse;
   font-size: 0.9rem;
@@ -459,6 +462,49 @@ nav.primary-nav a[aria-current="page"] {
   font-weight: bold;
   color: #2b2319;
   background: transparent;
+}
+
+/* Текст статьи: комфортный размер и перенос длинных слов */
+body {
+  overflow-wrap: break-word;
+}
+
+.article-body {
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+/* Изображения: по центру колонки, пропорции сохраняются */
+.article-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid #e0d9cc;
+}
+
+.article-body .article-image-link {
+  display: block;
+  cursor: zoom-in;
+}
+
+.article-body p:has(> img) {
+  text-align: center;
+  margin: 2rem 0 1rem;
+}
+
+/* Подпись: строка сразу после картинки (с пустой строкой или в той же строке, курсивом) */
+.article-body p:has(> img) > em,
+.article-body p:has(> img) + p:has(> em:only-child) {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #7a6e5e;
+  text-align: center;
+}
+
+.article-body p:has(> img) + p:has(> em:only-child) {
+  margin: 0 0 2rem;
 }
 
 /* Horizontal rule */
@@ -625,7 +671,21 @@ mjx-container {
   }
 
   .content-with-sidebar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article-body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  .article-body p:has(> img) {
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  .site-container,
+  .container {
+    padding: 0 1.25rem;
   }
 
   .article-nav {
