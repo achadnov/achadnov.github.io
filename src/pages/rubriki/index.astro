@@ -1,0 +1,65 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getRubrics } from '../../lib/rubrics';
+
+const rubrics = await getRubrics();
+---
+
+<Layout title="Рубрики — Заметки" description="Рубрики сайта «Заметки»">
+  <div class="page-layout">
+    <h1>Рубрики</h1>
+    <div class="rubric-list">
+      {rubrics.map((rubric) => (
+        <article class="rubric-item">
+          <h2 class="rubric-item-title"><a href={`/rubriki/${rubric.slug}/`}>{rubric.name}</a></h2>
+          {rubric.description && <p class="rubric-item-description">{rubric.description}</p>}
+          <p class="rubric-item-count">Публикаций: {rubric.articles.length}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .rubric-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .rubric-item {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #e8e0d2;
+  }
+
+  .rubric-item:last-child {
+    border-bottom: none;
+  }
+
+  .rubric-item-title {
+    font-size: 1.35rem;
+    font-weight: bold;
+    margin-bottom: 0.4rem;
+  }
+
+  .rubric-item-title a {
+    text-decoration: none;
+    color: #2b2319;
+  }
+
+  .rubric-item-title a:hover {
+    color: #8b2e2e;
+  }
+
+  .rubric-item-description {
+    font-size: 0.95rem;
+    color: #4a4036;
+    line-height: 1.6;
+    margin-bottom: 0.4rem;
+  }
+
+  .rubric-item-count {
+    font-size: 0.85rem;
+    color: #7a6e5e;
+  }
+</style>

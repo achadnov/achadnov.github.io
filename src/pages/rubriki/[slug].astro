@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getRubrics } from '../../lib/rubrics';
+
+export async function getStaticPaths() {
+  const rubrics = await getRubrics();
+  return rubrics.map((rubric) => ({ params: { slug: rubric.slug }, props: { rubric } }));
+}
+
+const { rubric } = Astro.props;
+---
+
+<Layout title={`Рубрика: ${rubric.name} — Заметки`} description={rubric.description || rubric.name}>
+  <div class="category-header">
+    <h1 class="category-title">{rubric.name}</h1>
+    {rubric.description && <p class="category-description">{rubric.description}</p>}
+    <p class="category-description">Публикаций: {rubric.articles.length}</p>
+  </div>
+
+  {rubric.articles.length > 0 ? (
+    <div class="article-list">
+      {rubric.articles.map((article) => (
+        <article class="article-card">
+          <span class="article-card-category">{article.data.category}</span>
+          <h2 class="article-card-title">
+            <a href={`/zametki/${article.slug}/`}>{article.data.title}</a>
+          </h2>
+          <p class="article-card-meta">
+            {article.data.date.toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' })}
+            {article.data.readTime ? ` · ⏱ ${article.data.readTime}` : ''}
+          </p>
+          {article.data.description && <p class="article-card-excerpt">{article.data.description}</p>}
+        </article>
+      ))}
+    </div>
+  ) : (
+    <p>В этой рубрике пока нет публикаций.</p>
+  )}
+</Layout>
