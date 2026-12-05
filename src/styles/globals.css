@@ -402,7 +402,7 @@ nav.primary-nav a[aria-current="page"] {
 }
 
 .article-body blockquote p {
-  font-style: italic;
+  font-style: regular;
   color: #4a4036;
   margin-bottom: 0.75rem;
 }
