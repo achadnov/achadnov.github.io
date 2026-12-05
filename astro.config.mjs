@@ -26,6 +26,7 @@ function rehypeImageLinks() {
 }
 
 export default defineConfig({
+  site: 'https://example.ru',
   base: '/',
   build: {
     format: 'directory',
