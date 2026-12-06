@@ -397,7 +397,7 @@ nav.primary-nav a[aria-current="page"] {
 .article-body blockquote {
   margin: 1.5rem 0;
   padding: 0.5rem 0 0.5rem 1.5rem;
-  border-left: 3px solid #8b2e2e;
+  border-left: 0px solid #8b2e2e;
   background: transparent;
 }
 
