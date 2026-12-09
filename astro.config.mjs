@@ -6,6 +6,8 @@ import remarkGfm from 'remark-gfm';
 
 // Оборачивает каждое изображение в статье ссылкой на полный файл:
 // по клику картинка открывается в новой вкладке в исходном размере.
+// href здесь временный: настоящий адрес выставляет скрипт на странице статьи
+// (src/pages/zametki/[slug].astro), потому что Astro заменяет src картинки уже после плагинов.
 function rehypeImageLinks() {
   const wrap = (node) => {
     if (!node.children) return;

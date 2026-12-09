@@ -64,3 +64,17 @@ const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentI
     margin-right: auto;
   }
 </style>
+
+<script>
+  // Ссылка «открыть в полном размере» получает адрес, который Astro реально выдал картинке
+  // (в dev — свой путь, в сборке — /_astro/…). Берём его из самого изображения.
+  document.querySelectorAll<HTMLAnchorElement>('.article-body a.article-image-link').forEach((link) => {
+    const img = link.querySelector('img');
+    if (!img) return;
+    const update = () => {
+      link.href = img.currentSrc || img.src;
+    };
+    update();
+    img.addEventListener('load', update);
+  });
+</script>
