@@ -1,0 +1,34 @@
+---
+interface Props {
+  variant: 'hero' | 'feature' | 'recent';
+}
+const { variant } = Astro.props;
+const viewBox = { hero: '0 0 640 308', feature: '0 0 653 188', recent: '0 0 541 150' }[variant];
+const ratio = variant === 'feature' ? 'xMaxYMid slice' : 'none';
+---
+
+<svg class={`geometry geometry-${variant}`} viewBox={viewBox} preserveAspectRatio={ratio} aria-hidden="true" focusable="false">
+  {variant === 'hero' && (
+    <Fragment>
+      <circle cx="215" cy="320" r="145" class="g-pale" />
+      <circle cx="420" cy="165" r="318" class="g-pale" />
+      <circle cx="605" cy="357" r="475" class="g-mid" />
+      <circle cx="645" cy="320" r="325" class="g-accent" />
+    </Fragment>
+  )}
+  {variant === 'feature' && (
+    <Fragment>
+      <rect width="653" height="188" class="g-pale" />
+      <path d="M160 0H549V188H478Z" class="g-mid" />
+      <path d="M331 103V188H478Z" class="g-dark" />
+      <rect x="549" width="104" height="188" class="g-accent" />
+    </Fragment>
+  )}
+  {variant === 'recent' && (
+    <Fragment>
+      <rect width="541" height="150" class="g-pale" />
+      <path d="M106 0H541V150H183C140 100 115 50 106 0Z" class="g-mid" />
+      <path d="M183 150C240 62 370 4 541 10V150Z" class="g-accent" />
+    </Fragment>
+  )}
+</svg>

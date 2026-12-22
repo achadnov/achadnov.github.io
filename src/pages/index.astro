@@ -1,61 +1,77 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Sidebar from '../components/Sidebar.astro';
+import Geometry from '../components/Geometry.astro';
+import PublicationList from '../components/PublicationList.astro';
 import { getCollection } from 'astro:content';
+import { getRubrics, KNOWN_RUBRICS, rubricSlug } from '../lib/rubrics';
+import { formatDate, splitTitle } from '../lib/utils';
 
-const allArticles = await getCollection('articles');
-const articles = allArticles.filter(a => !a.data.draft);
+const articles = (await getCollection('articles')).filter(a => !a.data.draft);
 articles.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-// Build category counts
-const categoryCounts: Record<string, number> = {};
-for (const article of articles) {
-  const cat = article.data.category;
-  categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
-}
-
-// Recent articles for sidebar
-const recentArticles = articles.slice(0, 5).map(article => ({
-  title: article.data.title,
-  href: `/zametki/${article.slug}/`,
-}));
+const latest = articles[0];
+const latestTitle = latest && splitTitle(latest.data.title);
+const rubrics = (await getRubrics()).filter(r => r.name in KNOWN_RUBRICS);
 ---
 
-<Layout title="Заметки — Главная">
-  <div class="content-with-sidebar">
-    <div class="main-content">
-      <section id="publications">
-        <h2 class="page-heading">Последние публикации</h2>
-        <div class="article-list">
-          {articles.map(article => (
-            <article class="article-card">
-              <span class="article-card-category">{article.data.category}</span>
-              <h3 class="article-card-title">
-                <a href={`/zametki/${article.slug}/`}>{article.data.title}</a>
-              </h3>
-              <p class="article-card-meta">
-                {article.data.date.toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' })}
-                {article.data.readTime ? ` · ⏱ ${article.data.readTime}` : ''}
-              </p>
-              {article.data.description && (
-                <p class="article-card-excerpt">{article.data.description}</p>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
+<Layout title="Заметки — Главная" wide>
+  <section class="hero">
+    <Geometry variant="hero" />
+    <div class="container">
+      <div class="hero-text">
+        <h1 class="hero-title">Northwest<wbr />marxists</h1>
+        <p class="hero-lead">Заметки и материалы по трудовой теории стоимости.</p>
+        <a class="button" href="/arkhiv/">Все публикации <span aria-hidden="true">→</span></a>
+      </div>
     </div>
+  </section>
 
-    <Sidebar recentArticles={recentArticles} categoryCounts={categoryCounts} />
+  <div class="container">
+    {latest && (
+      <article class="feature">
+        <div>
+          <a class="kicker" href={`/rubriki/${rubricSlug(latest.data.category)}/`}>{latest.data.category}</a>
+          <h2 class="feature-title">
+            <a href={`/zametki/${latest.slug}/`}>
+              <span>{latestTitle.main}</span>
+              {latestTitle.part && <span class="feature-part">{latestTitle.part}</span>}
+            </a>
+          </h2>
+          {latest.data.description && <p class="feature-description">{latest.data.description}</p>}
+          <p class="meta">
+            <time datetime={latest.data.date.toISOString().slice(0, 10)}>{formatDate(latest.data.date)}</time>
+            {latest.data.readTime && <span>{latest.data.readTime}</span>}
+            {latestTitle.series && <span>{latestTitle.series}</span>}
+          </p>
+        </div>
+        <Geometry variant="feature" />
+      </article>
+    )}
+
+    <section class="home-rubrics" aria-labelledby="rubrics-heading">
+      <div class="section-head">
+        <h2 id="rubrics-heading" class="section-title">Рубрики</h2>
+        <a href="/rubriki/">Все рубрики <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="rubric-grid">
+        {rubrics.map((rubric, i) => (
+          <li>
+            <a href={`/rubriki/${rubric.slug}/`}>
+              <span class="rubric-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="rubric-name">{rubric.name}</span>
+              <span class="rubric-short">{KNOWN_RUBRICS[rubric.name].short}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="home-recent" id="publications">
+      <div>
+        <h2 class="section-title">Последние публикации</h2>
+        <PublicationList articles={articles.slice(0, 5)} short />
+      </div>
+      <Geometry variant="recent" />
+    </section>
   </div>
 </Layout>
-
-<style is:global>
-  .page-heading {
-    font-size: 1.6rem;
-    font-weight: bold;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid #ddd6c8;
-  }
-</style>

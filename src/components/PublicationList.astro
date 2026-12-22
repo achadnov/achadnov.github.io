@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, splitTitle } from '../lib/utils';
+
+interface Props {
+  articles: CollectionEntry<'articles'>[];
+  dateStyle?: 'numeric' | 'dayMonth' | 'long';
+  /** Описание и время чтения (страницы рубрик). */
+  detailed?: boolean;
+  /** Без названия серии (главная). */
+  short?: boolean;
+  heading?: 'h2' | 'h3';
+}
+const { articles, dateStyle = 'numeric', detailed = false, short = false, heading: Heading = 'h3' } = Astro.props;
+---
+
+<ol class:list={['pub-list', { 'pub-list-detailed': detailed }]}>
+  {articles.map((article) => {
+    const t = splitTitle(article.data.title);
+    return (
+      <li class="pub-item">
+        <time class="pub-date" datetime={article.data.date.toISOString().slice(0, 10)}>
+          {formatDate(article.data.date, dateStyle)}
+        </time>
+        <div>
+          <Heading class="pub-title">
+            <a href={`/zametki/${article.slug}/`}>{short && t.series ? `${t.main} ${t.part}` : article.data.title}</a>
+          </Heading>
+          {detailed && article.data.description && <p class="pub-description">{article.data.description}</p>}
+          {detailed && article.data.readTime && <p class="pub-meta">{article.data.readTime}</p>}
+        </div>
+      </li>
+    );
+  })}
+</ol>

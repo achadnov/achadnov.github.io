@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PublicationList from '../components/PublicationList.astro';
 import { getCollection } from 'astro:content';
 
 const allArticles = await getCollection('articles');
@@ -19,20 +20,11 @@ const years = Object.keys(grouped).sort((a, b) => parseInt(b) - parseInt(a));
 ---
 
 <Layout title="Архив — Заметки">
-  <h1>Архив публикаций</h1>
+  <h1 class="page-title">Архив публикаций</h1>
   {years.map(year => (
     <section class="archive-year">
       <h2 class="archive-year-heading">{year}</h2>
-      {grouped[year].map(article => (
-        <div class="archive-item">
-          <span class="archive-item-date">
-            {article.data.date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
-          </span>
-          <span class="archive-item-title">
-            <a href={`/zametki/${article.slug}/`}>{article.data.title}</a>
-          </span>
-        </div>
-      ))}
+      <PublicationList articles={grouped[year]} dateStyle="dayMonth" />
     </section>
   ))}
 </Layout>

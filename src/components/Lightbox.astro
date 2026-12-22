@@ -1,0 +1,64 @@
+<dialog class="lightbox" aria-label="Увеличенное изображение">
+  <button type="button" class="lightbox-close" aria-label="Закрыть">&times;</button>
+  <img class="lightbox-image" alt="" />
+</dialog>
+
+<script>
+  const body = document.querySelector<HTMLElement>('.article-body');
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+
+  if (body && dialog) {
+    const view = dialog.querySelector<HTMLImageElement>('.lightbox-image')!;
+    const IMAGE_FILE = /\.(avif|gif|jpe?g|png|svg|webp)([?#]|$)/i;
+    let opener: HTMLElement | null = null;
+
+    const open = (src: string, alt: string, from: HTMLElement) => {
+      opener = from;
+      view.src = src;
+      view.alt = alt;
+      dialog.showModal();
+    };
+
+    // Astro заменяет src картинки уже после плагинов, поэтому href ссылки берём из самого изображения.
+    body.querySelectorAll<HTMLAnchorElement>('a.article-image-link').forEach((link) => {
+      const img = link.querySelector('img');
+      if (!img) return;
+      const update = () => { link.href = img.currentSrc || img.src; };
+      update();
+      img.addEventListener('load', update);
+    });
+
+    // Картинки без ссылки (вставленные HTML) тоже открываются, в том числе с клавиатуры.
+    body.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+      if (img.closest('a')) return;
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.classList.add('article-zoomable');
+      img.addEventListener('click', () => open(img.currentSrc || img.src, img.alt, img));
+      img.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open(img.currentSrc || img.src, img.alt, img);
+      });
+    });
+
+    body.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest('a');
+      const img = link?.querySelector('img');
+      if (!link || !img) return;
+      if (!link.classList.contains('article-image-link') && !IMAGE_FILE.test(link.href)) return;
+      event.preventDefault();
+      open(link.href, img.alt, link);
+    });
+
+    // Крестик или клик мимо картинки; Escape закрывает сам dialog.
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== view) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      view.removeAttribute('src');
+      opener?.focus({ preventScroll: true });
+    });
+  }
+</script>

@@ -51,3 +51,20 @@ export async function loadArticlesFromDir<
 } & T>> {
   return new Map(); // placeholder
 }
+
+// Только для показа: frontmatter и даты статей не меняются.
+export function formatDate(date: Date, style: 'long' | 'numeric' | 'dayMonth' = 'long') {
+  const options: Intl.DateTimeFormatOptions =
+    style === 'numeric' ? { day: '2-digit', month: '2-digit', year: 'numeric' }
+    : style === 'dayMonth' ? { day: 'numeric', month: 'long' }
+    : { day: 'numeric', month: 'long', year: 'numeric' };
+  return date.toLocaleDateString('ru-RU', { ...options, timeZone: 'UTC' });
+}
+
+// «Серия N: Название. Часть M: Подзаголовок» → три уровня. Иначе заголовок выводится целиком.
+export function splitTitle(title: string) {
+  const match = title.match(/^([^:]+\d):\s+(.+?)\s+(Часть \d+:\s*.+)$/);
+  return match
+    ? { series: match[1], main: match[2], part: match[3] }
+    : { series: '', main: title, part: '' };
+}

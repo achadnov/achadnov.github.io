@@ -1,6 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { getCollection } from 'astro:content';
+import { rubricSlug } from '../../lib/rubrics';
+import { formatDate, splitTitle } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const allArticles = await getCollection('articles');
@@ -17,6 +20,7 @@ export async function getStaticPaths() {
 }
 
 const { article, Content, allArticles } = Astro.props as any;
+const title = splitTitle(article.data.title);
 const currentIndex = allArticles.findIndex((a: any) => a.slug === article.slug);
 const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
 const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
@@ -25,12 +29,16 @@ const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentI
 <Layout title={`${article.data.title} — Заметки`} description={article.data.description}>
   <article class="article-full">
     <header class="article-full-header">
-      <span class="article-full-header-category">{article.data.category}</span>
-      <h1>{article.data.title}</h1>
-      <div class="article-full-header-meta">
-        <span>{article.data.date.toLocaleDateString?.('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' }) ?? String(article.data.date)}</span>
-        {article.data.readTime && <span>⏱ {article.data.readTime}</span>}
-      </div>
+      <a class="kicker" href={`/rubriki/${rubricSlug(article.data.category)}/`}>{article.data.category}</a>
+      <h1>
+        {title.series && <span class="article-series">{title.series}<span class="sr-only">:</span> </span>}
+        <span>{title.main}</span>
+        {title.part && <span class="article-part"> {title.part}</span>}
+      </h1>
+      <p class="meta">
+        <time datetime={article.data.date.toISOString().slice(0, 10)}>{formatDate(article.data.date)}</time>
+        {article.data.readTime && <span>{article.data.readTime}</span>}
+      </p>
     </header>
 
     <div class="article-body">
@@ -52,29 +60,5 @@ const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentI
       )}
     </nav>
   </article>
+  <Lightbox />
 </Layout>
-
-<style is:global>
-  /* Центрируем всю колонку статьи относительно страницы */
-  .article-full {
-    grid-column: 1 / -1;
-    width: 100%;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-</style>
-
-<script>
-  // Ссылка «открыть в полном размере» получает адрес, который Astro реально выдал картинке
-  // (в dev — свой путь, в сборке — /_astro/…). Берём его из самого изображения.
-  document.querySelectorAll<HTMLAnchorElement>('.article-body a.article-image-link').forEach((link) => {
-    const img = link.querySelector('img');
-    if (!img) return;
-    const update = () => {
-      link.href = img.currentSrc || img.src;
-    };
-    update();
-    img.addEventListener('load', update);
-  });
-</script>

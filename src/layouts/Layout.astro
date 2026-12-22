@@ -1,15 +1,21 @@
 ---
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/inter/wght.css';
 import '../styles/globals.css';
 import Header from '../components/Header.astro';
-import Sidebar from '../components/Sidebar.astro';
 import Footer from '../components/Footer.astro';
 
 export interface Props {
   title: string;
   description?: string;
+  /** Широкая композиция (только главная): секции сами задают контейнер. */
+  wide?: boolean;
 }
 
-const { title, description = 'Экономика · Политическая экономия · История идей' } = Astro.props;
+const { title, description = 'Экономика · Политическая экономия · История идей', wide = false } = Astro.props;
 ---
 
 <html lang="ru">
@@ -21,12 +27,10 @@ const { title, description = 'Экономика · Политическая э�
     <title>{title}</title>
   </head>
   <body>
-    <div class="container">
-      <Header />
-      <div class="page-layout">
-        <slot />
-      </div>
-      <Footer />
-    </div>
+    <Header />
+    <main class={wide ? 'page-wide' : 'container page'}>
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>
