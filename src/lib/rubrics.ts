@@ -7,6 +7,11 @@ export const KNOWN_RUBRICS: Record<string, { slug: string; description: string; 
     slug: 'politicaleconomy',
     short: 'Заметки по трудовой теории стоимости. Сейчас это кружковые заметки, наше "уяснение вопросов самим себе',
     description: '',
+  },
+  'Публицистика': {
+    slug: 'public',
+    short: 'Заметки по работе вообще',
+    description: '',
   }//,
 //  'Философия': {
 //    slug: 'philosophy',
